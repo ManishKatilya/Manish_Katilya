@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RADHE؄KARN BGMI University</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@300;700;800;900&family=Rajdhani:wght@200;500;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: radial-gradient(ellipse at top, #0a0a2e 0%, #000000 70%);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* CYBERPUNK MATRIX BACKGROUND */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0,255,136,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,0,255,0.08) 0%, transparent 50%);
+            animation: matrixBg 25s linear infinite;
+            z-index: -2;
+        }
+
+        @keyframes matrixBg {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* HERO SECTION */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255,107,107,0.2), transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(78,205,196,0.2), transparent 50%),
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        #three-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .hero-content { position: relative; z-index: 3; text-align: center; padding: 2rem; pointer-events: none; user-select: none; }
+
+        /* ULTIMATE 3D TITLE */
+        .title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(3rem, 9vw, 7rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, #00ff88, #00d4ff, #ff00ff, #ffaa00);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(0,255,136,0.6);
+            animation: cyberGlow 2.5s ease-in-out infinite alternate, move-bg 7s linear infinite;
+            transform: perspective(1000px) rotateX(15deg);
+            position: relative;
+            display: inline-block;
+        }
+
+        .title::before {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(45deg, rgba(0,255,136,0.4), rgba(0,212,255,0.5));
+            padding: 6px 16px;
+            border-radius: 15px;
+            z-index: -1;
+            opacity: 0;
+            transform: scale(1.03);
+            transition: all 0.5s ease;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 30px rgba(0,255,136,0.5);
+            animation: cyberBorder 4s linear infinite paused;
+        }
+
+        .title:hover::before { opacity: 1; animation-play-state: running; }
+
+        @keyframes cyberGlow { 0% { text-shadow: 0 0 30px rgba(0,255,136,0.5); } 100% { text-shadow: 0 0 60px rgba(0,212,255,0.8); } }
+        @keyframes cyberBorder { 0% { transform: rotate(0deg) scale(1); } 100% { transform: rotate(360deg) scale(1.05); } }
+        @keyframes move-bg { 0% { background-position: 0% 50%; } 100% { background-position: 400% 50%; } }
+
+        .subtitle { 
+            font-size: clamp(1rem, 3vw, 1.6rem); 
+            margin-top: 1.5rem; 
+            opacity: 0.92;
+            animation: fadeInUp 1.2s ease-out 0.6s both;
+            line-height: 1.6;
+        }
+
+        /* SECTIONS & ENHANCEMENTS */
+        .section {
+            padding: 6rem 10%;
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .section:nth-child(even) { background: rgba(255,255,255,0.02); }
+
+        h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            text-align: center;
+            margin-bottom: 3.5rem;
+            background: linear-gradient(45deg, #00ff88, #ff00ff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            filter: drop-shadow(0 0 25px rgba(0,255,136,0.4));
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 5px;
+            background: linear-gradient(90deg, transparent, #00ff88, #ff00ff, transparent);
+            border-radius: 3px;
+            animation: underlinePulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes underlinePulse {
+            0% { box-shadow: 0 0 15px #00ff88; width: 120px; }
+            100% { box-shadow: 0 0 30px #ff00ff; width: 160px; }
+        }
+
+        /* ULTRA NEON TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        table:hover { transform: translateY(-12px) scale(1.02); }
+
+        th {
+            background: linear-gradient(135deg, #00ff88, #00d4ff, #ff00ff);
+            background-size: 300% 300%;
+            animation: gradientShift 4s ease infinite;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            padding: 1.8rem;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        td { padding: 1.6rem; border-bottom: 1px solid rgba(255,255,255,0.12); transition: all 0.3s ease; }
+        tr:nth-child(even) { background: rgba(255,255,255,0.06); }
+        tr:hover td { 
+            background: rgba(0,255,136,0.2); 
+            transform: scale(1.01);
+            box-shadow: inset 0 0 20px rgba(0,255,136,0.3);
+        }
+
+        /* TERMINAL CODE BLOCK */
+        .code-block {
+            background: rgba(0,0,0,0.85);
+            border: 3px solid transparent;
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(25px);
+            box-shadow: 
+                0 0 40px rgba(0,255,136,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .code-block::before {
+            content: '>>> PLAYER_ANALYSIS v4.2';
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            color: #00ff88;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .code-block::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%; width: 120%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,255,136,0.2), transparent);
+            animation: terminalShine 3s infinite;
+        }
+
+        @keyframes terminalShine { 0% { left: -120%; } 100% { left: 100%; } }
+
+        .code {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.15rem;
+            background: rgba(0,0,0,0.6);
+            padding: 1.5rem;
+            border-radius: 12px;
+            letter-spacing: 1.5px;
+            border-left: 5px solid #ff00ff;
+            margin: 1rem 0;
+        }
+
+        /* STEPS ENHANCED */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .step {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 25px;
+            text-align: center;
+            border: 2px solid rgba(0,255,136,0.3);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .step::before {
+            content: attr(data-number);
+            position: absolute;
+            top: -15px; left: 50%;
+            transform: translateX(-50%);
+            width: 50px; height: 50px;
+            background: linear-gradient(45deg, #00ff88, #ff00ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.4rem;
+            box-shadow: 0 0 25px rgba(0,255,136,0.6);
+            color: #000;
+        }
+
+        .step:hover {
+            transform: translateY(-20px) scale(1.05);
+            border-color: #00ff88;
+            box-shadow: 
+                0 40px 80px rgba(0,255,136,0.4),
+                0 0 60px rgba(0,255,136,0.3);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeInUp 1s ease-out forwards; opacity: 0; }
+
+        @keyframes float { 0% { transform: translateY(0px) rotate(0deg); } 100% { transform: translateY(-100px) rotate(360deg); } }
+        @keyframes borderPulse { 0%, 100% { box-shadow: 0 0 25px rgba(0,255,136,0.6); } 50% { box-shadow: 0 0 45px rgba(255,0,255,0.8); } }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .section { padding: 4rem 6%; }
+            table { font-size: 0.9rem; }
+            th, td { padding: 1.2rem 0.8rem; }
+            .steps { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- HERO SECTION (YOUR ORIGINAL) -->
+    <section class="hero">
+        <div id="three-canvas"></div>
+        <div class="hero-content">
+            <h1 class="title" data-text="🥷彡MॐKatilya๛" tabindex="0">🥷彡MॐKatilya๛</h1>
+            <p class="subtitle">Elite Rocket 🚀 Ravi |  BGMI/PUBG Team Coach from (Bihar) 🚩[ ᴍᴀɴɪꜱʜᴋᴀᴛɪʟʏᴀ ] गेमिंग रिपोर्ट! 🚩
+✨  शिष्यों की क्षमता का अवलोकन ✨
+ इन खिलाड़ियों की क्षमताएं इस प्रकार हैं:
+| 👑 PLAYER (彡MॐKatilya๛) | 💡 मेरा आकलन (My Analysis) | 🎖️ संक्षेप में (रोल)</p>
+        </div>
+    </section>
+
+    <!-- SECTION 1 (YOUR ORIGINAL ENHANCED) -->
+    <section class="section fade-in">
+        <h2 tabindex="0">🎯 ʙ̳ɢ̳ᴍ̳ɪ̳ ̳ᴛ̳ᴇ̳ᴀ̳ᴍ̳ ̳ᴘ̳ʀ̳ᴏ̳ꜰ̳ɪ̳ʟ̳ᴇ̳</h2>
+        <p>💎 ᴘʀᴏ ᴘʟᴀʏᴇʀ ᴅᴀᴛᴀ [ᴇxᴇᴄᴜᴛɪᴠᴇ ꜱᴜᴍᴍᴀʀʏ] ⚔️
+📊 Competitive Cohort Analysis: BGMI/PUBG Profiles
+
+<table>
+<thead><tr><th>🌟 Attribute</th><th>👑 Top Performer</th><th>🔢 Metric Value</th><th>💡 Strategic Insight</th></tr></thead>
+<tbody>
+<tr><td>Highest Seasonal Rank</td><td>🥇 (1)<span style="color:#00ff88;font-weight:900;">๛LEGEND</span> Crown V (5551 RATING)</td><td>Peak Competitive Standing</td><td>Top 16.00%</td></tr>
+<tr><td>Total Match Volume</td><td>🎯 (2)<span style="color:#ff00ff;font-weight:900;">RADHE؄KARN؄</span> 4,687 Matches</td><td>Unmatched dedication</td><td>Highest investment</td></tr>
+<tr><td>Career Longevity</td><td>🕰️ (3)-<span style="color:#00d4ff;font-weight:900;">THÊ؄FLムSHメ</span></td><td>5 Years</td><td>Historical tenure</td></tr>
+</tbody>
+</table>
+
+📝 <strong>C O N C L U S I O N</strong><br>
+<span style="color:#00ff88;">[RADHE؄KARN؄]</span> is the undisputed Volume & Achievement Leader.<br>
+<span style="color:#ff00ff;">[๛LEGEND]</span> holds the current season's Ranking Dominance with Crown V</p> 
+    </section>
+
+    <!-- SQUAD TABLE (YOUR ORIGINAL) -->
+    <section class="section">
+        <h2 tabindex="0">🏅 <span style="color:#00ff88;font-weight:900;">彡MॐKatilya๛</span> Squad</h2>
+        <table tabindex="0">
+            <thead><tr><th>Player</th><th>Specialty</th></tr></thead>
+            <tbody>
+                <tr><td><span style="color:#ff00ff;">Ramjan[THÊ؄FLムSHメ]彡★</span></td><td>Camper economy player 🎮</td></tr>
+                <tr><td><span style="color:#00ff88;">Nikhil(๛LEGEND)</span>🇮🇳</td><td>killer Masterpiece🏹</td></tr>
+                <tr><td><span style="color:#00d4ff;">Ravi[RADHE؄KARN]</span>彡★</td><td>All-rounder 🔫</td></tr>
+                <tr><td>★彡[ᴘ_ᴋ ᴘʀɪɴᴄᴇ]彡[<span style="color:#ffaa00;">Izanamidevil</span>]彡★</td><td>Pro tournaments leadership ⚙️</td></tr>
+                <tr><td>★彡[<span style="color:#00ff88;">彡MॐKatilya๛</span>]彡★</td><td>aggressive power 🏆</td></tr>
+                <tr><td>Ekbal★彡[<span style="color:#ff00ff;">亗Dracarys๛</span>]彡★</td><td>silent killer👹</td></tr>
+                <tr><td>Sunny★彡[<span style="color:#00d4ff;">sifi134</span>]彡★</td><td>coordinator player 👑</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- PLAYERS LIST (YOUR ORIGINAL) -->
+    <section class="section fade-in">
+        <h2 tabindex="0">👑 𝔹𝔾𝕄𝕀/ℙ𝕦𝕓𝕘 Players (Lɪꜱᴛ)</h2>
+        <div class="code-block" tabindex="0">
+            <div class="code">1: <strong style="color:#00ff88;">彡MॐKatilya๛</strong><br>
+Rush Syndrome' (रश सिंड्रोम) 💥 | यह बेसिक ट्रेनिंग से प्रेरित होकर अंधाधुंध Rush करता है।</div>
+            <div class="code">2: <strong style="color:#ff00ff;">RADHE؄KARN؄</strong><br>
+Ping Mantra' (पिंग मंत्र) 📡 | '40ms' का वाइब्रेशन फ़ील्ड enemy ISP को blame transfer करता है।</div>
+            <div class="code">3: <strong style="color:#00d4ff;">๛LEGEND</strong><br>
+Rank-Protection Tactic 👑 | Crown V damage पर self-destruct + teleport।</div>
+            <div class="code">4: <strong style="color:#ffaa00;">Izanamidevil</strong><br>
+Mega-Loot Prioritization 💰 | 100% loot scanning before fight।</div>
+            <div class="code">5: <strong style="color:#ff00ff;">亗Dracarys๛</strong><br>
+Slide Solo Domain 🔇 | Team-wipe पर solo-squad survival mode।</div>
+            <div class="code">6: <strong style="color:#00d4ff;">sifi134</strong><br>
+Nidra-Awakening Boost 😴 | AFK से sudden strike activation।</div>
+            <div class="code">7: <strong style="color:#00ff88;">THÊ؄FLムSHメ</strong><br>
+Ghas-Phus Stealth Mode 🌳 | 5 sec prone = biome merge camper।</div>
+        </div>
+    </section>
+
+    <!-- QUICK INTRO (YOUR ORIGINAL COMPLETE) -->
+    <section class="section">
+        <h2 tabindex="0">⚙️ Quick Intro</h2>
+        <div class="steps">
+            <div class="step" data-number="1" tabindex="0">➖<span style="color:#ff00ff;">RADHE؄KARN؄</span>➖Ravi (रवि) "The BGMI Surprises fighter" 📜<br>
+[The Global Warming of BGMI Pings 🌍🌡️]<br>रवि, तेरा  BGMI का दावा उतना ही सच्चा है जितनी मेरी स्पेसशिप। 🚀 तू हर बार बोलता है 'Ping ख़राब है'—अरे भाई, सर्वर का CEO भी फ़ोन करके पूछता होगा, "आज रवि खेलेगा क्या? अगर हाँ, तो पूरे एशिया का सर्वर डाउन कर दो!" 😱 तू Hacker का शिकारी नहीं, बल्कि Hacker के बच्चों को डराने वाला Ping है। जब तू मरता है, तो BGMI का एल्गोरिदम ख़ुद Error फेंक देता है:<strong>E_{404} Player Not Found, Only Excuses!</strong>🤣</div>
+            
+            <div class="step" data-number="2" tabindex="0">➖<span style="color:#00ff88;">THÊ؄FLムSHメ</span>➖ Ramjaan (रमज़ान)<br>
+[The Archaeologist of Shrubs 🗿🌿]<br>रमज़ान चाचा, 5 साल से Camp कर रहा है? तू प्लेयर नहीं, उस झाड़ी की जड़ें बन चुका है! तेरी कमर और झाड़ी का तनाव एक जैसा हो गया है। 'Game Pehle Acha Tha'—हाँ, जब तू डायनासोर के ज़माने में खेलता था, तब अच्छा था! 🦕 तेरा शांत स्वभाव नहीं, तेरा लकवा है। तू जिंदगी में इतना Lag देखा है कि अगर अब तू बिना Lag के खेले, तो हार्ट अटैक आ जाए! 😵‍💫 कैंपिंग कर-कर के आएंगे भाई ! हम तुम्हारी समाधि के दर्शन करने आएँगे! 🙏</div>
+            
+            <div class="step" data-number="3" tabindex="0">➖<span style="color:#00d4ff;">๛LEGEND</span>➖ Nikhil (निखिल)<br>
+[The Keeper of the Crown (V only) 🤴🤏]<br>निखिल, तू Crown V पर बैठता है? ओह! तुझे लगता है वो King's Throne है? वो तेरी औकात की सबसे ऊँची सीढ़ी है! 🧗‍♂️ Point की चिंता? तुझे पॉइंट से ज़्यादा दुनिया की चिंता है। 💔 ज़रा-सा डैमेज क्या हुआ, Rage Quit! तू गेम नहीं खेलता, सीरियल की तरह बीच में ब्रेक लेता है! 📺 100 Bot Kills करके तू Legend नहीं, Bot Colony का प्रेसिडेंट बनता है! 🤖 तेरा Gyroscope  हिलता नहीं हिलाया जाता है, तेरी आत्मा स्वैग से नाचती है! 💃</div>
+            
+            <div class="step" data-number="4" tabindex="0">➖<span style="color:#ffaa00;">Izanamidevil</span>➖ Prince (प्रिंस)<br>
+[The Chief Auditor of Loot 💼🧮]<br>प्रिंस, Loot का मसीहा! 📦 तू Loot के बिना लड़ना मना करता है? भाई, तू गेम नहीं, प्रॉपर्टी डीलर है! Fight से पहले 5 चेक: "क्या सबके पास 500 गज का प्लाट है?" 🏡 तेरा करियर Lootते-लूटते ख़त्म हो गया—बिलकुल सही! तू वो लीडर है जो टीम को "Victory" की जगह "Inventory" दिलवाता है। 🛍️ Emergency में Grenades नहीं छोड़ता? तू कंजूस नहीं, तू कंजूसी की यूनिवर्सिटी है! 🎓</div>
+            
+            <div class="step" data-number="5" tabindex="0">➖ <span style="color:#ff00ff;">亗Dracarys๛</span>➖ Goldu (इक़बाल)<br>
+[The Toxic Encyclopedia 📚🤮]<br>गोल्डू, The Great Gyan-Guru! तेरी आँखें टीममेट्स की ग़लती Zoom करती हैं—हाँ, ताकि तू उनकी पीठ पीछे गाली दे सके! 🤬 Skill पर घमंड? इतना घमंड तो टाइटैनिक को भी नहीं था! 🚢 Mute करके Solo? तू Solo इसलिए खेलता है ताकि हारने पर तू किसी और को दोष न दे पाए (सिवाय ख़ुद को, जो तू कभी करेगा नहीं)! तू स्लाइड करना नहीं, ज़िंदगी की फिसलन का विज्ञान पढ़ाता है! 🧪</div>
+            
+            <div class="step" data-number="6" tabindex="0">➖<span style="color:#00d4ff;">sifi134</span>➖ Sunny (सनी)<br>
+{The Textbook Terrorist 📖💣}<br>सनी, Oye Balak King! तू Cover-Confident नहीं, अंधा-विश्वासी है! 🙈 तू गलत एंगल से Rush मारता है और फिर कहता है, 'मैंने कैंप नहीं किया था'—अरे भाई, तूने आत्महत्या को भी शर्मिंदा कर दिया! 💔 तू Mysterious Balak नहीं, तू BGMI का वो Bug है जिसे कोई फ़िक्स नहीं कर सकता! 🐛 तू हर बार मरकर ये साबित करता है कि किताबें पढ़कर कोई Pro Player नहीं बनता! 💪</div>
+            
+            <div class="step" data-number="7" tabindex="0">➖ <span style="color:#00ff88;">彡MॐKatilya๛</span>➖<br>
+[The Black Hole of the Squad ⚫️🌌]<br>ओए, ब्रह्मांड के रहस्य! तू गेम शुरू होते ही कहाँ खो जाता है? क्या तू टीम के लिए अंधविश्वास है? 😵‍💫 तेरा रोल 'Strike' का नहीं, बल्कि टीम को स्ट्राइक से पहले लॉबी भेजने का है! तू चलता-फिरता घटना नहीं, चलती-फिरती आपदा (Apocalypse) है। 💥 तेरे रहते कब क्या हो जाए, ये जानने से अच्छा है सब लोग अपने फ़ोन फेंक दें! 😁 तू एक चलता-फिरता मज़ाक़ है! 😂 जिसे कोई भी मार कर चला जाता है।😮‍💨</div>
+        </div>
+        <blockquote style="margin-top:3rem;font-style:italic;color:#00ff88;font-size:1.2rem;">
+😈 ये रही इन सभी Players की Real Gaming Life और Funny आदतों की Report, जो Ek Hi Flow में है:
+        </blockquote> 
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="text-align: center; padding: 4rem; background: rgba(0,0,0,0.8); border-top: 1px solid rgba(0,255,136,0.3);">
+        <p style="font-family:'Orbitron';letter-spacing:2px;">© 2025 <span style="color:#00ff88;">彡MॐKatilya๛ 🇮🇳</span>. All Rights Reserved</p>
+    </footer>
+
+    <!-- ULTIMATE THREE.JS + BLOOM -->
+    <script>
+        const container = document.getElementById('three-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 7);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 0);
+        container.appendChild(renderer.domElement);
+
+        // BLOOM COMPOSER
+        const composer = new THREE.EffectComposer(renderer);
+        const renderPass = new THREE.RenderPass(scene, camera);
+        composer.addPass(renderPass);
+        const bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.8, 0.5, 0.8);
+        composer.addPass(bloomPass);
+
+        // CYBER ORB WITH PHYSICAL MATERIAL
+        const orbGeometry = new THREE.SphereGeometry(1.4, 80, 80);
+        const orbMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x00ff88,
+            emissive: 0x00d4ff,
+            emissiveIntensity: 2.5,
+            metalness: 0.85,
+            roughness: 0.15,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.1,
+            transmission: 0.3
+        });
+        const orb = new THREE.Mesh(orbGeometry, orbMaterial);
+        scene.add(orb);
+
+        // GLOW RINGS
+        const ringGeometry = new THREE.TorusGeometry(1.8, 0.08, 12, 80);
+        const ringMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0xff00ff, 
+            transparent: true, 
+            opacity: 0.7,
+            side: THREE.DoubleSide 
+        });
+        const ring1 = new THREE.Mesh(ringGeometry, ringMaterial);
+        ring1.rotation.x = Math.PI / 2;
+        o
